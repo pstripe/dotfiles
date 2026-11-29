@@ -4,5 +4,5 @@ tags = ["docker-image", "mqtt"]
 [[managers]]
 name = "docker"
 image = "eclipse-mosquitto"
-version = "2.1.2-alpine"
+version = "2.1.4-alpine"
 version_re = '^(\d+)\.(\d+)\.(\d+)-alpine$'
