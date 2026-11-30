@@ -83,3 +83,14 @@ ifeq ($(TARGET_MACHINE), personal)
 	@echo "Installing lib $@"
 	ln -s ${CURDIR}/$(notdir $@) $@
 endif
+
+# Ubuntu Sans Mono NFP + missing TUI symbols (◯ ⏺ ✳ ⎿ ...) fitted into the cell.
+# Needs UbuntuSansMonoNerdFontPropo-*.ttf in ~/Library/Fonts; see fonts/build-ubuntu-plus.py.
+FONTS_PY_EXPR := let p = import (builtins.getFlake "nixpkgs") {}; in p.python3.withPackages (ps: [ ps.fonttools ])
+
+.PHONY: fonts
+fonts:
+	PY=$$(nix build --no-link --print-out-paths --impure --expr '${FONTS_PY_EXPR}')/bin/python3 && \
+	DEJAVU=$$(nix build --no-link --print-out-paths nixpkgs#dejavu_fonts)/share/fonts/truetype && \
+	JULIA=$$(nix build --no-link --print-out-paths nixpkgs#julia-mono)/share/fonts/truetype && \
+	$$PY ${CURDIR}/fonts/build-ubuntu-plus.py --src ${HOME}/Library/Fonts --out ${HOME}/Library/Fonts --dejavu $$DEJAVU --julia $$JULIA
