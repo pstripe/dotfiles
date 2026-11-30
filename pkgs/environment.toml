@@ -20,8 +20,6 @@ packages = [
   "font-cascadia-code-nf",
   "fzf",
   "git",
-  "go",
-  "gopls",
   "glab",
   "glow", # for yazi preview
   "helix",
@@ -31,6 +29,7 @@ packages = [
   "lazygit",
   "marksman",
   "nix",
+  "nix-direnv",
   "nushell",
   "ouch",
   "ripgrep",

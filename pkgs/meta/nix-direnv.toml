@@ -1,0 +1,5 @@
+name = "nix-direnv"
+tags = ["dev", "env"]
+
+[[managers]]
+name = 'nix'
