@@ -2,6 +2,7 @@ name = "macos-work"
 
 packages = [
   "aerospace",
+  "alacritty",
   "bat",
   "bottom",
   "choose",
@@ -18,7 +19,6 @@ packages = [
   "fish",
   "font-cascadia-code-nf",
   "fzf",
-  "ghostty",
   "git",
   "go",
   "gopls",
@@ -36,6 +36,7 @@ packages = [
   "ripgrep",
   "sd",
   "swiftbar",
+  "tmux",
   "vscode-json-languageserver",
   "yaml-language-server",
   "yazi",

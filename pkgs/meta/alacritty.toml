@@ -1,0 +1,5 @@
+name = "alacritty"
+tags = ["ui"]
+
+[[managers]]
+name = 'nix'

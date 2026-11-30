@@ -6,15 +6,29 @@ LOCAL_LIB_DIR  = ${LOCAL_DIR}/lib
 
 # Configs
 EXTRA_CONFIGS  := $(addprefix ${CONFIG_DIR}/,nvim tmux)
-CONFIG_TARGETS := $(addprefix ${CONFIG_DIR}/,aerospace bat codebook git ghostty helix nix opencode fish bottom lazygit yazi)
+CONFIG_TARGETS := $(addprefix ${CONFIG_DIR}/,aerospace alacritty bat codebook git ghostty helix nix opencode fish bottom lazygit yazi)
 CONFIG_TARGETS += $(addprefix ${CONFIG_DIR}/,phpactor)
 # colima/ also receives the VM state; colima/.gitignore keeps only the template.
 CONFIG_TARGETS += $(addprefix ${CONFIG_DIR}/,colima)
 HOME_TARGETS   := $(addprefix ${HOME}/,.editorconfig .zshrc .zshenv justfile)
 LIB_TARGETS    := $(addprefix ${LOCAL_LIB_DIR}/,just)
+# terminfo из nix-пакетов (alacritty, tmux-256color): ncurses ищет ~/.terminfo первым.
+TERMINFO_TARGET := ${HOME}/.terminfo
+# Сервер tmux как LaunchAgent — переживает Force Quit терминала (см. tmux/tmux-server.plist.in).
+TMUX_AGENT := ${HOME}/Library/LaunchAgents/local.tmux.server.plist
 
 .PHONY: configs
-configs: ${CONFIG_TARGETS} ${HOME_TARGETS} ${LIB_TARGETS}
+configs: ${CONFIG_TARGETS} ${HOME_TARGETS} ${LIB_TARGETS} ${TERMINFO_TARGET} ${TMUX_AGENT}
+
+# Перегенерирует plist при изменении шаблона и перезагружает агент. Работающий
+# сервер tmux не трогает: bootout завершает только процесс агента, а если сервер
+# был запущен не агентом, агент сразу выходит (tmux -D при живом сервере).
+${TMUX_AGENT}: ${CURDIR}/tmux/tmux-server.plist.in
+	@echo "Installing $@"
+	mkdir -p $(dir $@)
+	sed 's|@HOME@|${HOME}|g' $< > $@
+	-launchctl bootout gui/$$(id -u) $@ 2>/dev/null
+	launchctl bootstrap gui/$$(id -u) $@
 
 # TODO: remove PHONY somehow and add as packages dependency
 .PHONY: nix
@@ -57,6 +71,10 @@ ${EXTRA_CONFIGS}: ${CONFIG_DIR}
 ${HOME_TARGETS}:
 	@echo "Installing config $@"
 	ln -s ${CURDIR}/home/$(subst .,,$(notdir $@)) $@
+
+${TERMINFO_TARGET}:
+	@echo "Installing $@"
+	ln -s ${HOME}/.nix-profile/share/terminfo $@
 
 TARGET_MACHINE = ?personal
 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Сервер tmux как LaunchAgent: живёт в своём задании launchd, а не в «коалиции»
+  Alacritty, поэтому Force Quit терминала его не убивает. Alacritty только
+  подключает клиентов (см. [terminal.shell] в alacritty.toml).
+
+  tmux -D: без ухода в фон, exit-empty выключен — сервер держится и без сессий.
+  Если сервер на этом сокете уже запущен, -D сразу выходит с кодом 1, поэтому
+  KeepAlive нет: перезапуск по требованию делает автостарт Alacritty (kickstart).
+
+  Шаблон: @HOME@ подставляет `make` (цель LaunchAgent в Makefile).
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.tmux.server</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>@HOME@/.nix-profile/bin/tmux</string>
+		<string>-D</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>@HOME@/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>LC_CTYPE</key>
+		<string>UTF-8</string>
+		<key>SHELL</key>
+		<string>/bin/zsh</string>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>@HOME@</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/local.tmux.server.log</string>
+</dict>
+</plist>

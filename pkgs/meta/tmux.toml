@@ -1,0 +1,5 @@
+name = "tmux"
+tags = ["base", "tui"]
+
+[[managers]]
+name = 'nix'
