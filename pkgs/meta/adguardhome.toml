@@ -4,5 +4,5 @@ tags = ["docker-image", "dns"]
 [[managers]]
 name = "docker"
 image = "adguard/adguardhome"
-version = "v1.0.0-b.2"
+version = "v1.0.0"
 version_re = '^v(\d+)\.(\d+)\.(\d+)-b\.(\d+)$'
